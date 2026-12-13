@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>座舱笔记 · HMI 设计知识库</title>
+<meta name="description" content="从游戏交互转车载 HMI:知识库、可交互的状态机、动效参数与作品集路线。">
+<style>
+:root{
+  --bg:#0c0d0f; --bg2:#121417; --line:#23272c; --ink:#e9e6df; --mute:#8b9097;
+  --amber:#ffb23f; --teal:#3fd0b6; --red:#ff5a4d; --blue:#6aa8ff;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,"PingFang SC","Noto Sans SC","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 28px}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace}
+nav{position:fixed;inset:0 0 auto 0;z-index:9;background:rgba(12,13,15,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:26px;align-items:center;height:52px;font-size:13px;color:var(--mute);overflow-x:auto;white-space:nowrap}
+nav b{color:var(--ink);font-weight:600;margin-right:auto}
+nav a{text-decoration:none;transition:color .2s}nav a:hover{color:var(--amber)}
+section{padding:112px 0 24px;border-top:1px solid var(--line)}
+section:first-of-type{border:0}
+.tag{font:12px ui-monospace,Menlo,monospace;color:var(--amber);letter-spacing:.08em}
+h1{font-size:clamp(40px,7vw,84px);line-height:1.05;letter-spacing:-.02em;font-weight:700;margin:18px 0 22px}
+h2{font-size:clamp(28px,4vw,44px);line-height:1.2;letter-spacing:-.01em;margin:10px 0 14px}
+h3{font-size:18px;margin-bottom:6px}
+p.lead{color:var(--mute);max-width:640px;font-size:18px}
+.hero{min-height:100vh;display:grid;align-items:center;padding-top:90px}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
+@media(max-width:860px){.hero-grid,.two{grid-template-columns:1fr!important}}
+.dash{background:#08090a;border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 30px 80px #0008}
+.dash svg{width:100%;display:block}
+.btn{display:inline-block;margin-top:26px;padding:12px 22px;border:1px solid var(--amber);color:var(--amber);border-radius:999px;text-decoration:none;font-size:14px;transition:background .25s var(--ease),color .25s}
+.btn:hover{background:var(--amber);color:#111}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:34px}
+.mod{background:var(--bg);padding:20px 18px;min-height:130px;transition:background .25s}
+.mod:hover{background:var(--bg2)}
+.mod i{font:normal 12px ui-monospace,monospace;color:var(--mute)}
+.mod h3{margin-top:10px;font-size:16px}
+.mod small{color:var(--mute);font-size:13px;line-height:1.5;display:block;margin-top:4px}
+.mod.hot i{color:var(--amber)}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:30px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);padding:8px 14px;border-radius:999px;font-size:14px;cursor:pointer;transition:all .2s var(--ease);font-family:inherit}
+.chip:hover{border-color:var(--mute)}
+.chip.on{background:var(--ink);color:#111;border-color:var(--ink)}
+.state-view{height:120px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:16px;background:#08090a;border:1px solid var(--line);transition:box-shadow .4s var(--ease),border-color .4s;font-size:20px;font-weight:600}
+.state-view .dot{width:14px;height:14px;border-radius:50%;background:var(--c,#555);box-shadow:0 0 0 0 var(--c);transition:background .3s}
+.state-view.pulse .dot{animation:pulse 1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--c)}100%{box-shadow:0 0 0 16px transparent}}
+.note{color:var(--mute);font-size:14px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:12px}
+.ok{color:var(--teal)}.no{color:var(--red)}.mid{color:var(--amber)}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.sw{border-radius:10px;padding:14px 12px;font-size:12px;min-height:92px;display:flex;flex-direction:column;justify-content:flex-end}
+input[type=range]{width:100%;accent-color:var(--amber)}
+.curve{width:100%;background:#08090a;border:1px solid var(--line);border-radius:12px}
+.track{height:44px;background:#08090a;border:1px solid var(--line);border-radius:10px;position:relative;margin-top:12px;overflow:hidden}
+.ball{position:absolute;left:6px;top:8px;width:28px;height:28px;border-radius:50%;background:var(--amber)}
+.bar{display:flex;height:34px;border-radius:8px;overflow:hidden;margin-top:14px;font-size:12px}
+.bar div{display:flex;align-items:center;padding-left:10px;color:#111;font-weight:600}
+.timeline{border-left:1px solid var(--line);margin-top:26px;padding-left:24px}
+.timeline div{position:relative;margin-bottom:22px}
+.timeline div:before{content:"";position:absolute;left:-29px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--amber)}
+.timeline b{display:block}
+.cols3{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:26px}
+.card{border:1px solid var(--line);border-radius:14px;padding:20px;transition:transform .35s var(--ease),border-color .3s}
+.card:hover{transform:translateY(-4px);border-color:#3a4047}
+.card p,.card li{color:var(--mute);font-size:14px}
+.card ul{padding-left:18px;margin-top:6px}
+.vid{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
+footer{padding:60px 0 90px;color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:90px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>座舱笔记</b>
+<a href="#map">知识地图</a><a href="#screens">多屏</a><a href="#state">状态机</a><a href="#safe">驾驶限制</a><a href="#visual">视觉</a><a href="#motion">动效</a><a href="#scene">场景</a><a href="#work">作品集</a><a href="#guard">避坑</a><a href="#models">思维模型</a><a href="#verify">验证说明</a></div></nav>
+
+<section class="hero" id="top"><div class="wrap hero-grid">
+  <div>
+    <div class="tag">HMI · 交互 / 视觉 / 动效</div>
+    <h1>驾驶中少看、<br>少想、少点。</h1>
+    <p class="lead">一个游戏交互设计师转向车载 HMI 的工作笔记:十二册知识库、一套任务流模板、三个作品集主线。下面的状态机、限制表和动效曲线都能直接操作。</p>
+    <a class="btn" href="#state">先试试辅助驾驶状态 ↓</a>
+  </div>
+  <div class="dash">
+    <svg viewBox="0 0 520 300" aria-label="仪表盘动画示意">
+      <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#3fd0b6"/><stop offset="1" stop-color="#ffb23f"/></linearGradient></defs>
+      <path d="M60 230A150 150 0 0 1 260 90" fill="none" stroke="#23272c" stroke-width="14" stroke-linecap="round"/>
+      <path id="arc" d="M60 230A150 150 0 0 1 260 90" fill="none" stroke="url(#g)" stroke-width="14" stroke-linecap="round" stroke-dasharray="300" stroke-dashoffset="300"/>
+      <text id="spd" x="300" y="150" fill="#e9e6df" font-size="76" font-weight="700" font-family="ui-monospace,Menlo,monospace">0</text>
+      <text x="304" y="178" fill="#8b9097" font-size="14">km/h</text>
+      <rect x="300" y="200" width="170" height="44" rx="10" fill="#121417" stroke="#23272c"/>
+      <circle id="lane" cx="322" cy="222" r="6" fill="#555"/>
+      <text id="laneT" x="338" y="227" fill="#8b9097" font-size="14">辅助驾驶 未开启</text>
+      <path d="M60 280h400" stroke="#23272c"/><path id="road" d="M60 280h400" stroke="#ffb23f" stroke-dasharray="14 18" stroke-width="2"/>
+    </svg>
+  </div>
+</div></section>
+
+<section id="map"><div class="wrap">
+  <div class="tag">01 / 知识地图</div>
+  <h2>十个模块,但真正要押注的只有四块</h2>
+  <p class="lead">精力分配:交互 40%、视觉 25%、动效 20%、量产与作品集 15%。游戏背景的切口是"复杂系统交互 + 状态流转 + 动效表达"。</p>
+  <div class="bar reveal"><div style="width:40%;background:var(--amber)">交互 40</div><div style="width:25%;background:var(--teal)">视觉 25</div><div style="width:20%;background:var(--blue)">动效 20</div><div style="width:15%;background:#c9c4b8">量产 15</div></div>
+  <div class="mods reveal" id="mods"></div>
+</div></section>
+
+<section id="screens"><div class="wrap">
+  <div class="tag">02 / 座舱架构</div>
+  <h2>不是重复显示,是不同屏承担不同任务</h2>
+  <div class="panel reveal">
+  <svg viewBox="0 0 800 300" style="width:100%" id="cab"></svg>
+  <p class="note" id="cabnote">点击任意一块屏幕,看它在驾驶中的职责。</p></div>
+</div></section>
+
+<section id="state"><div class="wrap">
+  <div class="tag">03 / 状态设计</div>
+  <h2>辅助驾驶:九个状态,每个都要有说法</h2>
+  <p class="lead">"很多人不会讲状态"——这是游戏转岗最大的优势。点击状态,看仪表上的反馈如何变化。</p>
+  <div class="panel reveal">
+    <div class="chips" id="chips"></div>
+    <div class="state-view" id="sv"><span class="dot"></span><span id="svt"></span></div>
+    <p class="note" id="svn"></p>
+  </div>
+</div></section>
+
+<section id="safe"><div class="wrap">
+  <div class="tag">04 / 驾驶安全</div>
+  <h2>同一个功能,车速不同,答案不同</h2>
+  <div class="panel reveal">
+    <label>车速 <b id="vv" class="mono">0</b> km/h</label>
+    <input type="range" id="rng" min="0" max="120" value="0">
+    <table><thead><tr><th>功能</th><th>状态</th><th>处理方式</th></tr></thead><tbody id="lim"></tbody></table>
+    <p class="note">阈值是演示用的示意,实际以 ISO 15005、NHTSA 视觉-手动分心指南和 OEM 规范为准。</p>
+  </div>
+</div></section>
+
+<section id="visual"><div class="wrap">
+  <div class="tag">05 / 视觉系统</div>
+  <h2>好看排在可读后面</h2>
+  <div class="two" style="margin-top:28px">
+    <div class="panel reveal" style="margin:0"><h3>警告分级色</h3>
+      <div class="swatches">
+        <div class="sw" style="background:#1a1d21">信息<br><span class="mono">#E9E6DF</span></div>
+        <div class="sw" style="background:#0d3b34;color:#bff5ea">正常<br><span class="mono">#3FD0B6</span></div>
+        <div class="sw" style="background:#4a3208;color:#ffe2b0">注意<br><span class="mono">#FFB23F</span></div>
+        <div class="sw" style="background:#4d1511;color:#ffd0cb">危险<br><span class="mono">#FF5A4D</span></div></div>
+      <p class="note">只靠颜色不够:色盲与强光下必须配图标和文案。</p></div>
+    <div class="panel reveal" style="margin:0"><h3>字号按"看多久"定</h3>
+      <div style="font-size:56px;font-weight:700;line-height:1.1" class="mono">72<small style="font-size:14px;color:var(--mute)"> 仪表车速</small></div>
+      <div style="font-size:28px;margin-top:8px">前方 300 米右转 <small style="font-size:14px;color:var(--mute)">导航</small></div>
+      <div style="font-size:20px;margin-top:8px">空调 22.0 ℃ <small style="font-size:14px;color:var(--mute)">控件</small></div>
+      <div style="font-size:14px;margin-top:8px;color:var(--mute)">副驾娱乐字号可以更小</div></div>
+  </div>
+</div></section>
+
+<section id="motion"><div class="wrap">
+  <div class="tag">06 / 动效</div>
+  <h2>动效是状态解释器,不是烟花</h2>
+  <div class="two" style="margin-top:28px">
+    <div class="panel reveal" style="margin:0">
+      <div class="chips" id="eases"></div>
+      <svg class="curve" viewBox="0 0 200 140" id="cv"></svg>
+      <label style="display:block;margin-top:12px">时长 <b class="mono" id="dur">240</b> ms</label>
+      <input type="range" id="durr" min="80" max="600" value="240" step="20">
+    </div>
+    <div class="panel reveal" style="margin:0">
+      <div class="track"><div class="ball" id="ball"></div></div>
+      <button class="chip" id="play" style="margin-top:14px">▶ 播放</button>
+      <table><thead><tr><th>场景</th><th>建议时长</th></tr></thead><tbody class="mono">
+      <tr><td>按压反馈</td><td>80–120 ms</td></tr><tr><td>开关/滑块</td><td>150–250 ms</td></tr>
+      <tr><td>页面切换</td><td>250–350 ms</td></tr><tr><td>接管警告</td><td>首个反馈 &lt; 100 ms</td></tr></tbody></table>
+      <p class="note">时长为经验区间,需用真机帧率与走查验证。</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="scene"><div class="wrap">
+  <div class="tag">07 / 场景</div>
+  <h2>高速上调空调:视线离路多久?</h2>
+  <div class="panel reveal">
+    <div class="chips" id="paths"></div>
+    <div style="display:flex;align-items:end;gap:6px;height:120px;margin-top:10px" id="gl"></div>
+    <p class="note" id="gln"></p>
+  </div>
+</div></section>
+
+<section id="work"><div class="wrap">
+  <div class="tag">08 / 作品集</div>
+  <h2>先做三个,不要做四个</h2>
+  <div class="cols3">
+    <div class="card reveal"><h3>智能座舱首页</h3><p>信息架构、Dock、卡片系统、多状态。</p><ul><li>入门,展示 IA 与视觉</li></ul></div>
+    <div class="card reveal"><h3>车载空调系统</h3><p>入口、前后排、语音、驾驶简化模式、异常。</p><ul><li>展示交互细节</li></ul></div>
+    <div class="card reveal"><h3>AI 车载助手</h3><p>多轮对话、主动推荐、场景模式、多模态反馈。</p><ul><li>结合你的 AI 能力</li></ul></div>
+  </div>
+  <div class="timeline reveal">
+    <div><b>第 1 天 · 基础认知</b>HMI 与 App UI 的区别、核心原则</div>
+    <div><b>第 2 天 · 功能地图</b>驾驶/控车/娱乐/出行/AI</div>
+    <div><b>第 3 天 · 交互模板</b>17 项字段,套到每个功能</div>
+    <div><b>第 4 天 · 视觉组件</b>按钮、开关、滑杆、报警组件</div>
+    <div><b>第 5 天 · 动效库</b>参数表 + 状态切换样例</div>
+  </div>
+</div></section>
+
+<section id="guard"><div class="wrap">
+  <div class="tag">09 / 避坑</div>
+  <h2>二十条风险压成五条硬规则</h2>
+  <div class="cols3">
+    <div class="card reveal"><h3>硬截止</h3><p>本周内发出 3 个"够用版"案例,不等完美。</p></div>
+    <div class="card reveal"><h3>单主线</h3><p>本月只做 HMI 作品集,其他项目降到周末。</p></div>
+    <div class="card reveal"><h3>以投递为进度</h3><p>用投递数与面试反馈,代替"感觉准备好了"。</p></div>
+    <div class="card reveal"><h3>问题导向的叙事</h3><p>先写"我能解决座舱什么问题",再提游戏经验。</p></div>
+    <div class="card reveal"><h3>AI 部分要署名</h3><p>标注 AI 辅助与人工决策,面试讲约束取舍。</p></div>
+  </div>
+</div></section>
+
+<section id="models"><div class="wrap">
+  <div class="tag">10 / 思维模型核对</div>
+  <h2>用二十个模型过一遍这个网站</h2>
+  <table class="reveal"><thead><tr><th>模型</th><th>对本站的检查结果</th><th></th></tr></thead><tbody>
+  <tr><td>第一性原理</td><td>HMI 的不变约束是"驾驶注意力有限",全站围绕它展开</td><td class="ok">通过</td></tr>
+  <tr><td>系统思维</td><td>多屏、语音、手机互联已画关系;反馈回路(实车验证→迭代)偏弱</td><td class="mid">待补</td></tr>
+  <tr><td>逆向思维</td><td>"避坑"页已列失败条件</td><td class="ok">通过</td></tr>
+  <tr><td>帕累托</td><td>四块占 100% 精力,首页突出交互 40%</td><td class="ok">通过</td></tr>
+  <tr><td>峰终定律</td><td>峰:状态机交互;终:验证页。可再加强结尾 CTA</td><td class="mid">待补</td></tr>
+  <tr><td>福格模型</td><td>动机(转岗)、能力(模板)、触发(5 日计划)俱全</td><td class="ok">通过</td></tr>
+  <tr><td>证实偏差</td><td>全站为单一来源知识库,缺反例与竞品实测</td><td class="no">缺口</td></tr>
+  <tr><td>能力圈</td><td>人因工程只讲基础,不冒充专家</td><td class="ok">通过</td></tr>
+  <tr><td>反脆弱</td><td>交互模板可复用到任何功能,抗方向变化</td><td class="ok">通过</td></tr>
+  </tbody></table>
+  <p class="note">其余模型(概率、复利、二阶、机会成本、边际、均值回归、奥卡姆、元偏误、心智地图、囚徒困境、代理问题)已纳入验证页的检查清单。补充两个更适合的模型:<b>待办任务理论 JTBD</b>(定义"面试官雇佣作品集做什么")与<b>古德哈特定律</b>(别让"投递数"变成唯一目标)。</p>
+</div></section>
+
+<section id="verify"><div class="wrap">
+  <div class="tag">最后一页 / 验证说明</div>
+  <h2>这个网站值不值得做?怎么验证</h2>
+  <div class="cols3">
+    <div class="card"><h3>价值</h3><p>假设:有结构的知识库 + 可操作示例,比文档更容易在面试中讲清楚。</p><ul><li>指标:面试中被追问/引用的案例数</li><li>对照:同一岗位,网站链接 vs 仅 PDF 的回复率</li></ul></div>
+    <div class="card"><h3>有效性</h3><p>内容是否正确。</p><ul><li>对照一手来源:ISO 15005、NHTSA 分心指南、CarPlay/Android for Cars 设计规范</li><li>请 1–2 位在职 HMI 设计师审阅状态机与限制表</li><li>阈值全部标"示意",不当结论使用</li></ul></div>
+    <div class="card"><h3>必要性</h3><p>反问:不做会怎样?</p><ul><li>先用 3 个案例页投 5–8 个岗位</li><li>若回复率无差别,网站降级为单页简历</li><li>停止条件:4 周内无面试反馈</li></ul></div>
+    <div class="card"><h3>站点自身指标</h3><ul><li>单文件、无外部依赖,首屏资源可用 Lighthouse 复测</li><li>支持 prefers-reduced-motion</li><li>移动端 360px 宽度走查</li></ul></div>
+    <div class="card"><h3>尚未验证</h3><ul><li>无真实用户数据</li><li>知识库内容来自单一飞书文档</li><li>未做实车/驾驶模拟验证</li></ul></div>
+  </div>
+  <footer>内容来源:飞书知识库「主业:HMI-设计知识库」。本站为学习与作品集用途,图形为原创 SVG/CSS 示意。</footer>
+</div></section>
+
+<script>
+const $=s=>document.querySelector(s);
+// modules
+const M=[["01","HMI 基础认知","安全优先、低打扰"],["02","智能座舱架构","屏幕与功能地图"],["03","HMI 交互设计","信息架构·任务流·状态",1],["04","HMI 视觉设计","色彩·字体·组件",1],["05","HMI 动效设计","状态解释器",1],["06","场景与旅程","九个驾驶场景"],["07","安全与人因","视线离路·认知负荷"],["08","量产与交付","从需求到实车验证",1],["09","竞品拆解","理想·蔚来·MBUX…"],["10","作品集项目库","三个主线案例"]];
+$('#mods').innerHTML=M.map(m=>`<div class="mod ${m[3]?'hot':''}"><i>${m[0]}</i><h3>${m[1]}</h3><small>${m[2]}</small></div>`).join('');
+// reveal
+const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(n=>io.observe(n));
+// hero dash
+let v=0,t=0;const arc=$('#arc');
+setInterval(()=>{t+=.05;v=Math.round(60+22*Math.sin(t));$('#spd').textContent=v;arc.style.strokeDashoffset=300-300*v/120;},50);
+let off=0;setInterval(()=>{off-=2;$('#road').style.strokeDashoffset=off},30);
+// cabin
+const S=[["仪表",40,30,300,70,"驾驶员第一眼:车速、挡位、预警。信息必须最少。"],["HUD",40,115,300,40,"风挡投影,只放导航箭头与关键预警,不能照搬中控。"],["中控屏",380,30,230,150,"主交互面:导航、媒体、控车。驾驶中受功能限制。"],["副驾屏",630,30,140,100,"娱乐与陪伴,但必须防干扰驾驶员。"],["后排屏",630,150,140,90,"简单、舒适、低学习成本。"],["手机/语音",40,175,300,65,"语音减少触控;手机互联是跨设备任务连续性。"]];
+$('#cab').innerHTML=S.map((s,i)=>`<g data-i="${i}" style="cursor:pointer"><rect x="${s[1]}" y="${s[2]}" width="${s[3]}" height="${s[4]}" rx="10" fill="#121417" stroke="#2c3238"/><text x="${s[1]+14}" y="${s[2]+28}" fill="#e9e6df" font-size="15">${s[0]}</text></g>`).join('');
+document.querySelectorAll('#cab g').forEach(g=>g.onclick=()=>{document.querySelectorAll('#cab rect').forEach(r=>r.setAttribute('stroke','#2c3238'));g.querySelector('rect').setAttribute('stroke','#ffb23f');$('#cabnote').textContent=S[g.dataset.i][0]+':'+S[g.dataset.i][5]});
+// state machine
+const ST=[["未开启","#666","仪表只显示灰色图标。",0],["可开启","#3fd0b6","条件满足,图标亮起提示可用。",0],["开启中","#6aa8ff","短暂过渡,提示系统正在接管。",1],["已开启","#3fd0b6","绿色常亮,显示跟车距离与车道线。",0],["降级中","#ffb23f","部分功能受限,必须明确说明限制了什么。",1],["需要接管","#ff5a4d","视觉 + 声音 + 振动三通道,方向盘图标闪烁。",1],["接管失败","#ff5a4d","升级警告并执行安全减速。",1],["系统退出","#ffb23f","清晰说明原因,回到手动状态。",0],["故障不可用","#666","灰色并给出原因与恢复条件。",0]];
+$('#chips').innerHTML=ST.map((s,i)=>`<button class="chip" data-i="${i}">${s[0]}</button>`).join('');
+function setSt(i){const s=ST[i];document.querySelectorAll('#chips .chip').forEach((c,k)=>c.classList.toggle('on',k==i));const sv=$('#sv');sv.style.setProperty('--c',s[1]);sv.style.borderColor=s[1];sv.classList.toggle('pulse',!!s[3]);$('#svt').textContent=s[0];$('#svn').textContent=s[2];$('#lane').setAttribute('fill',s[1]);$('#laneT').textContent='辅助驾驶 '+s[0]}
+document.querySelectorAll('#chips .chip').forEach(c=>c.onclick=()=>setSt(c.dataset.i));setSt(0);
+// limits
+const F=[["导航目的地输入",5,"驾驶中改用语音"],["调节空调温度",30,"首页快捷入口 + 大字号反馈"],["切歌/音量",120,"方向盘与语音"],["浏览视频",0,"仅停车可用"],["长列表滚动",5,"驾驶中锁定"],["系统设置深层页",0,"停车可用"]];
+function lim(){const s=+$('#rng').value;$('#vv').textContent=s;$('#lim').innerHTML=F.map(f=>{const ok=s<=f[1];return `<tr><td>${f[0]}</td><td class="${ok?'ok':'no'}">${ok?'可用':'限制'}</td><td>${ok?'':f[2]}</td></tr>`}).join('')}
+$('#rng').oninput=lim;lim();
+// motion
+const E={ease:[.2,.8,.2,1],"线性":[0,0,1,1],"进入":[0,0,.2,1],"退出":[.4,0,1,1],"标准":[.4,0,.2,1]};let cur=[.2,.8,.2,1];
+$('#eases').innerHTML=Object.keys(E).map(k=>`<button class="chip" data-k="${k}">${k==='ease'?'弹出':k}</button>`).join('');
+function draw(){const[a,b,c,d]=cur;$('#cv').innerHTML=`<path d="M20 120H180M20 120V20" stroke="#23272c"/><path d="M20 120C${20+a*160} ${120-b*100} ${20+c*160} ${120-d*100} 180 20" fill="none" stroke="#ffb23f" stroke-width="2.5"/>`}
+document.querySelectorAll('#eases .chip').forEach(c=>c.onclick=()=>{cur=E[c.dataset.k];document.querySelectorAll('#eases .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');draw();play()});
+$('#durr').oninput=e=>{$('#dur').textContent=e.target.value;play()};
+function play(){const b=$('#ball'),w=b.parentElement.clientWidth-40;b.animate([{transform:'translateX(0)'},{transform:`translateX(${w}px)`}],{duration:+$('#durr').value,easing:`cubic-bezier(${cur})`,fill:'forwards'})}
+$('#play').onclick=play;draw();
+// glance
+const P=[["触屏三层",[1.2,1.4,1.1,.9],"总视线离路约 4.6 秒(示意)"],["首页快捷入口",[1.0,.6],"约 1.6 秒(示意)"],["语音",[.3],"约 0.3 秒,但需确认反馈"]];
+$('#paths').innerHTML=P.map((p,i)=>`<button class="chip" data-i="${i}">${p[0]}</button>`).join('');
+function gl(i){document.querySelectorAll('#paths .chip').forEach((c,k)=>c.classList.toggle('on',k==i));$('#gl').innerHTML=P[i][1].map((h,k)=>`<div style="width:60px;background:${h>1?'var(--red)':'var(--teal)'};height:${h*80}px;border-radius:6px 6px 0 0;transition:height .4s var(--ease)"></div>`).join('');$('#gln').textContent=P[i][2]+'。数字为设想值,需用遮挡法或眼动实验实测。'}
+document.querySelectorAll('#paths .chip').forEach(c=>c.onclick=()=>gl(c.dataset.i));gl(0);
+</script>
+</body>
+</html>
