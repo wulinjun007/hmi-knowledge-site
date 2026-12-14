@@ -83,7 +83,7 @@ footer{padding:60px 0 90px;color:var(--mute);font-size:13px;border-top:1px solid
 </head>
 <body>
 <nav><div class="wrap"><b>座舱笔记</b>
-<a href="#map">知识地图</a><a href="#screens">多屏</a><a href="#state">状态机</a><a href="#safe">驾驶限制</a><a href="#visual">视觉</a><a href="#motion">动效</a><a href="#scene">场景</a><a href="#work">作品集</a><a href="#guard">避坑</a><a href="#models">思维模型</a><a href="#verify">验证说明</a></div></nav>
+<a href="#map">知识地图</a><a href="#screens">多屏</a><a href="#state">状态机</a><a href="#safe">驾驶限制</a><a href="#tables">对照表</a><a href="#visual">视觉</a><a href="#motion">动效</a><a href="#scene">场景</a><a href="#work">作品集</a><a href="#guard">避坑</a><a href="#models">思维模型</a><a href="#verify">验证说明</a></div></nav>
 
 <section class="hero" id="top"><div class="wrap hero-grid">
   <div>
@@ -143,6 +143,56 @@ footer{padding:60px 0 90px;color:var(--mute);font-size:13px;border-top:1px solid
     <table><thead><tr><th>功能</th><th>状态</th><th>处理方式</th></tr></thead><tbody id="lim"></tbody></table>
     <p class="note">阈值是演示用的示意,实际以 ISO 15005、NHTSA 视觉-手动分心指南和 OEM 规范为准。</p>
   </div>
+</div></section>
+
+<section id="tables"><div class="wrap">
+  <div class="tag">04b / 知识库原始对照表</div>
+  <h2>飞书文档里的五张核心表</h2>
+  <p class="lead">以下内容直接取自知识库内嵌表格。</p>
+  <div class="two" style="margin-top:28px">
+    <div class="panel reveal" style="margin:0"><h3>HMI 和普通 App 的区别</h3>
+      <table><thead><tr><th>维度</th><th>普通 App</th><th>车载 HMI</th></tr></thead><tbody>
+      <tr><td>使用环境</td><td>静止、专注</td><td>移动、分散</td></tr>
+      <tr><td>操作时间</td><td>可长时间浏览</td><td>必须快速完成</td></tr>
+      <tr><td>信息密度</td><td>可高可低</td><td>必须克制</td></tr>
+      <tr><td>容错要求</td><td>中等</td><td>极高</td></tr>
+      <tr><td>安全要求</td><td>体验问题</td><td>可能影响驾驶安全</td></tr>
+      <tr><td>输入方式</td><td>触控为主</td><td>触控、语音、方向盘、实体键、多屏</td></tr>
+      <tr><td>反馈方式</td><td>视觉为主</td><td>视觉、声音、动效、触觉、语音</td></tr></tbody></table></div>
+    <div class="panel reveal" style="margin:0"><h3>驾驶状态限制(文档原表)</h3>
+      <table><thead><tr><th>状态</th><th>可做</th><th>不建议</th></tr></thead><tbody>
+      <tr><td>P 挡停车</td><td class="ok">完整操作</td><td>—</td></tr>
+      <tr><td>低速行驶</td><td class="ok">简单控制</td><td class="no">深层设置</td></tr>
+      <tr><td>高速行驶</td><td class="ok">语音、快捷操作</td><td class="no">复杂列表、输入、视频</td></tr>
+      <tr><td>辅助驾驶</td><td class="ok">状态监控</td><td class="no">分散注意力操作</td></tr>
+      <tr><td>倒车泊车</td><td class="ok">泊车相关</td><td class="no">娱乐操作</td></tr></tbody></table></div>
+  </div>
+  <div class="two" style="margin-top:24px">
+    <div class="panel reveal" style="margin:0"><h3>信息安全分级 L1–L6</h3>
+      <table><tbody>
+      <tr><td class="no">L1</td><td>紧急危险</td><td>碰撞预警、接管提醒</td></tr>
+      <tr><td class="mid">L2</td><td>重要警告</td><td>胎压异常、电量低</td></tr>
+      <tr><td>L3</td><td>驾驶相关</td><td>速度、导航、挡位</td></tr>
+      <tr><td>L4</td><td>控车相关</td><td>空调、座椅</td></tr>
+      <tr><td>L5</td><td>娱乐信息</td><td>音乐、推荐内容</td></tr>
+      <tr><td>L6</td><td>装饰信息</td><td>氛围、皮肤、动效装饰</td></tr></tbody></table></div>
+    <div class="panel reveal" style="margin:0"><h3>风格方向 × 适合品牌</h3>
+      <table><tbody>
+      <tr><td>极简科技</td><td>新能源、智能车</td></tr><tr><td>豪华高级</td><td>高端品牌</td></tr>
+      <tr><td>运动性能</td><td>年轻、性能车</td></tr><tr><td>温暖生活</td><td>家庭用车</td></tr>
+      <tr><td>未来科幻</td><td>概念车、作品集</td></tr><tr><td>专业工具</td><td>商用车、工程车</td></tr></tbody></table>
+      <p class="note">本站选的是"极简科技",与文档对作品集的建议一致。</p></div>
+  </div>
+  <div class="panel reveal"><h3>动效场景与交付工具</h3>
+    <div class="two"><table><thead><tr><th>场景</th><th>动效作用</th></tr></thead><tbody>
+      <tr><td>启动车机</td><td>品牌感、系统加载</td></tr><tr><td>切换驾驶模式</td><td>状态变化确认</td></tr>
+      <tr><td>调节温度</td><td>数值反馈</td></tr><tr><td>导航转向</td><td>注意力引导</td></tr>
+      <tr><td>辅助驾驶开启</td><td>信任感建立</td></tr><tr><td>接管提醒</td><td>强警示</td></tr>
+      <tr><td>语音助手</td><td>识别、理解、执行反馈</td></tr></tbody></table>
+    <table><thead><tr><th>工具</th><th>用途</th></tr></thead><tbody>
+      <tr><td>After Effects</td><td>高质量动效表达</td></tr><tr><td>Lottie</td><td>轻量动效交付</td></tr>
+      <tr><td>Rive</td><td>状态机动效</td></tr><tr><td>ProtoPie</td><td>交互原型</td></tr>
+      <tr><td>Figma</td><td>组件与页面</td></tr><tr><td>Unity</td><td>3D 座舱 / 概念演示</td></tr></tbody></table></div></div>
 </div></section>
 
 <section id="visual"><div class="wrap">
